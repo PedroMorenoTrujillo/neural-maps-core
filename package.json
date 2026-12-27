@@ -1,0 +1,51 @@
+{
+  "name": "@neural-maps/core",
+  "version": "1.0.1",
+  "description": "Geographic data preparation, projections, layout and hit testing for Neural Maps.",
+  "homepage": "https://maps.neuralui.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PedroMorenoTrujillo/neural-maps-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PedroMorenoTrujillo/neural-maps-core/issues"
+  },
+  "keywords": [
+    "neural-maps",
+    "maps",
+    "geojson",
+    "topojson",
+    "projection",
+    "geospatial",
+    "hit-testing"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "benchmark:point-colors": "npm run build && node --expose-gc tooling/benchmark-point-colors.mjs",
+    "setup": "node tooling/setup-local.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-reporter=tap tests/*.test.mjs",
+    "pack:local": "npm pack --ignore-scripts --pack-destination artifacts --cache artifacts/.npm-cache",
+    "check": "npm test && npm run pack:local && node tooling/verify-package.mjs",
+    "benchmark:layers": "npm run build && node tooling/benchmark-layers.mjs",
+    "benchmark:anchors": "npm run build && node tooling/benchmark-anchors.mjs",
+    "benchmark:geography": "npm run build && node tooling/benchmark-geography.mjs",
+    "benchmark:colors": "npm run build && node tooling/benchmark-colors.mjs",
+    "benchmark:dense": "npm run build && node --expose-gc tooling/benchmark-dense-points.mjs",
+    "benchmark:routes": "npm run build && node tooling/benchmark-route-hit.mjs"
+  }
+}

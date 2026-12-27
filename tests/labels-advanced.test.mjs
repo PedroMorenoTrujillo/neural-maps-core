@@ -1,0 +1,34 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {layoutLabels} from '../dist/labels.js';
+import {createLabelCollisionIndex,labelBoxesOverlap} from '../dist/label-collision.js';
+const unwrap=r=>{assert.equal(r.status,'ok',JSON.stringify(r.diagnostic));return r.value;},layout=(candidates,options={})=>unwrap(layoutLabels(candidates,{width:300,height:300,measureText:text=>text.length*10,padding:0,...options})),candidate=(id,x=100,y=100,extra={})=>({id,text:'abcdefghij',anchor:{x,y},fontSize:10,lineHeight:10,...extra}),near=(a,b)=>assert(Math.abs(a-b)<1e-9);
+
+test('default plain scene remains byte-for-byte compatible without advanced optional fields',()=>{
+ const result=layout([{id:'plain',text:'Two\nLines',anchor:{x:100,y:100},fontSize:10}]);assert.deepEqual(result.labels,[{id:'plain',index:0,text:'Two\nLines',lines:['Two','Lines'],fontSize:10,lineHeight:12,x:100,y:100,bounds:{left:75,top:88,right:125,bottom:112},position:'center'}]);
+});
+test('SAT accepts nonintersecting rotated rectangles even when their AABBs intersect and rejects a true overlap',()=>{
+ const separated=layout([candidate('a',100,100,{rotation:45}),candidate('b',100-15/Math.sqrt(2),100+15/Math.sqrt(2),{rotation:45})]);assert.equal(separated.labels.length,2);const[a,b]=separated.labels;assert(a.bounds.right>b.bounds.left&&a.bounds.bottom>b.bounds.top);assert.equal(labelBoxesOverlap({bounds:a.bounds,corners:a.corners},{bounds:b.bounds,corners:b.corners}),false);
+ const overlapping=layout([candidate('a',100,100,{rotation:45}),candidate('b',105,105,{rotation:45})]);assert.equal(overlapping.labels.length,1);const padded=layout([candidate('a',100,100,{rotation:45}),candidate('b',100-15/Math.sqrt(2),100+15/Math.sqrt(2),{rotation:45})],{padding:6});assert.equal(padded.labels.length,1);
+});
+test('rotation crop uses all corners and alignment positions the attachment before rotation',()=>{
+ assert.equal(layout([candidate('flat',55,10)]).labels.length,1);assert.equal(layout([candidate('tilted',55,10,{rotation:45})]).labels.length,0);assert.equal(layout([candidate('tilted',55,10,{rotation:45})],{allowOutside:true}).labels.length,1);
+ const label=layout([candidate('aligned',100,100,{text:'xx',align:'left',verticalAlign:'top',rotation:90})]).labels[0];near(label.x,100);near(label.y,100);near(label.bounds.left,90);near(label.bounds.top,100);near(label.bounds.right,100);near(label.bounds.bottom,120);assert.deepEqual(label.sourceAnchor,{x:100,y:100});
+});
+test('alternative placement respects the envelope of a rotated label and connectors retain the original source anchor',()=>{
+ const label=layout([candidate('line',50,50,{text:'xxxx',offset:{x:100,y:0},connector:{gap:5,minLength:2}})]).labels[0];assert.deepEqual(label.connectorLine,[{x:50,y:50},{x:125,y:50}]);assert.deepEqual(label.sourceAnchor,{x:50,y:50});const above=layout([candidate('above',150,150,{rotation:45,positions:['above'],distance:12})]).labels[0];near(above.bounds.bottom,138);assert.equal(layout([candidate('inside',100,100,{connector:{}})]).labels[0].connectorLine,undefined);
+});
+test('structured runs share font metrics, immutable copied content and deterministic multiline geometry',()=>{
+ const richText={lines:[{runs:[{text:'Value ',fontWeight:'bold',fontSize:20,color:'#123456'},{text:'0<&',fontStyle:'italic',fontFamily:'Example "Font"'}]},{runs:[{text:'Second'}]}]},input=candidate('rich',150,150,{text:'fallback',richText,rotation:-25}),before=JSON.stringify(input),metrics=[];let touched=false;
+ const result=layout([input],{measureText:(text,size,font)=>{metrics.push({text,size,font});assert(Object.isFrozen(font));if(!touched){touched=true;richText.lines[0].runs[0].text='mutated';input.anchor.x=999;}return text.length*size;}}),label=result.labels[0];assert.equal(label.text,'Value 0<&\nSecond');assert.equal(label.x,150);assert.equal(label.lines.length,2);assert.equal(label.renderedLines[0].runs[0].fontSize,20);assert.equal(label.renderedLines[0].height,24);assert.equal(metrics[0].font.fontWeight,'bold');assert.equal(metrics[1].font.fontStyle,'italic');assert(Object.isFrozen(label.renderedLines[0].runs[0]));assert(Object.isFrozen(label.corners));assert(!Object.isFrozen(richText));assert.notEqual(JSON.stringify(input),before);
+});
+test('work budgets diagnose adversarial layouts while normal candidate/label limits remain partial successes',()=>{
+ const candidates=Array.from({length:50000},(_,i)=>candidate(String(i),100,100,{rotation:i%2?45:-45,text:'x'}));const result=layout(candidates);assert.equal(result.labels.length,1);assert.equal(result.candidateCount,50000);assert.equal(layoutLabels(candidates,{width:300,height:300,maxVisits:100}).diagnostic.code,'LABEL_LAYOUT_BUDGET');assert.equal(layoutLabels(candidates,{width:300,height:300,maxComparisons:0}).diagnostic.code,'LABEL_LAYOUT_BUDGET');const limited=layout(candidates,{maxLabels:0,maxVisits:0});assert.equal(limited.labels.length,0);assert(limited.limitReached);
+ let visits=0,comparisons=0;const index=createLabelCollisionIndex(()=>visits++,()=>comparisons++);for(let i=0;i<10000;i++){const box={bounds:{left:i*3,top:0,right:i*3+1,bottom:1}};assert(!index.overlaps(box));index.insert(box);}assert(visits<2_000_000);assert.equal(comparisons,0);
+});
+test('unsafe runs, invalid geometry and bounded text resources return diagnostics without freezing inputs',()=>{
+ for(const extra of[{rotation:Infinity},{align:'start'},{verticalAlign:'baseline'},{fontWeight:900},{fontStyle:'oblique'},{richText:{lines:[{runs:[{text:'unsafe',color:'url(javascript:bad)'}]}]}},{richText:{lines:[{runs:[{text:'a\nb'}]}]}},{richText:{lines:[{runs:Array.from({length:65},()=>({text:'x'}))}]}},{connector:{gap:-1}}])assert.equal(layoutLabels([candidate('bad',100,100,extra)],{width:300,height:300}).status,'invalid');
+ assert.equal(layoutLabels([candidate('char')],{width:300,height:300,maxTextCharacters:1}).diagnostic.code,'LABEL_LAYOUT_BUDGET');assert.equal(layoutLabels([candidate('run',100,100,{richText:{lines:[{runs:[{text:'x'}]}]}})],{width:300,height:300,maxTextRuns:0}).diagnostic.code,'LABEL_LAYOUT_BUDGET');
+});
+test('owning ellipse and concave fields test the full rotated body and keep trying alternatives',()=>{
+ const ellipse={type:'ellipse',bounds:{left:0,top:0,right:100,bottom:100}},label=layout([candidate('alternative',10,10,{text:'xx',positions:['center','right'],distance:25})],{width:100,height:100,clip:ellipse}).labels[0];assert.equal(label.position,'right');
+ const clip={type:'polygon',points:[{x:0,y:0},{x:100,y:0},{x:100,y:100},{x:60,y:100},{x:60,y:40},{x:40,y:40},{x:40,y:100},{x:0,y:100}]};assert.equal(layout([candidate('notch',50,50,{text:'123456',lineHeight:60})],{width:100,height:100,clip}).labels.length,0);assert.equal(layout([candidate('fits',50,25,{text:'123456'})],{width:100,height:100,clip}).labels.length,1);
+});

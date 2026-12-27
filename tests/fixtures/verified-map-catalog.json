@@ -1,0 +1,183 @@
+[
+  {
+    "id": "world-110m",
+    "title": "Mundo · Natural Earth",
+    "format": "topojson",
+    "objectName": "countries",
+    "idProperty": "name",
+    "nameProperty": "name",
+    "source": {
+      "title": "Natural Earth / world-atlas",
+      "url": "https://github.com/topojson/world-atlas/tree/v2.0.2",
+      "license": "Natural Earth data: public domain; world-atlas distribution: ISC",
+      "version": "Natural Earth 4.1.0; world-atlas 2.0.2",
+      "attribution": "Made with Natural Earth. world-atlas distribution © 2013–2019 Michael Bostock (ISC)."
+    },
+    "urls": [
+      "world-110m.topo.json"
+    ],
+    "sha256": "2516c915867c7baf18ddec727aec46c315541a07cfb3d79a6559b05d5e94eee8",
+    "bytes": 107761,
+    "count": {
+      "features": 177,
+      "positions": 10587
+    },
+    "resolution": "1:110,000,000",
+    "coordinateSpace": "geographic",
+    "bounds": [
+      -180.0,
+      -85.60903777459771,
+      180.0,
+      83.64513
+    ],
+    "notes": [
+      "Map boundaries are supplied by Natural Earth 4.1.0; this is a small-scale source, not a complete catalogue of every territory or island.",
+      "177 source geometries; three lack a numeric ISO ID. The source properties.name is the explicit feature identity for this showcase."
+    ]
+  },
+  {
+    "id": "world-50m",
+    "title": "Mundo · Natural Earth · 1:50m",
+    "format": "topojson",
+    "objectName": "countries",
+    "idProperty": "name",
+    "nameProperty": "name",
+    "source": {
+      "title": "Natural Earth / world-atlas",
+      "url": "https://github.com/topojson/world-atlas/tree/v2.0.2",
+      "license": "Natural Earth data: public domain; world-atlas distribution: ISC",
+      "version": "Natural Earth 4.1.0; world-atlas 2.0.2",
+      "attribution": "Made with Natural Earth. world-atlas distribution © 2013–2019 Michael Bostock (ISC)."
+    },
+    "urls": [
+      "world-50m.topo.json"
+    ],
+    "sha256": "04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394",
+    "bytes": 756420,
+    "count": {
+      "features": 241,
+      "positions": 99539
+    },
+    "resolution": "1:50,000,000",
+    "coordinateSpace": "geographic",
+    "bounds": [
+      -180,
+      -89.999,
+      180,
+      83.59960937500003
+    ],
+    "notes": [
+      "Map boundaries are supplied by Natural Earth 4.1.0 at 1:50,000,000, distributed as exact world-atlas 2.0.2 asset bytes; this is not a complete or current geopolitical catalogue.",
+      "241 source geometries; 5 lack a numeric ISO ID. properties.name remains the explicit identity; no numeric codes are fabricated.",
+      "Neural retains every source geometry, polygon component, hole and distinct coordinate; it does not add administrative regions or infer sovereign status."
+    ]
+  },
+  {
+    "id": "world-10m",
+    "title": "Mundo · Natural Earth · 1:10m",
+    "format": "topojson",
+    "objectName": "countries",
+    "idProperty": "name",
+    "nameProperty": "name",
+    "source": {
+      "title": "Natural Earth / world-atlas",
+      "url": "https://github.com/topojson/world-atlas/tree/v2.0.2",
+      "license": "Natural Earth data: public domain; world-atlas distribution: ISC",
+      "version": "Natural Earth 4.1.0; world-atlas 2.0.2",
+      "attribution": "Made with Natural Earth. world-atlas distribution © 2013–2019 Michael Bostock (ISC)."
+    },
+    "urls": [
+      "world-10m.topo.json"
+    ],
+    "sha256": "3bc6f1d367a9bcec479841bae0e76092f512838411d0cef124e92eec4db45f79",
+    "bytes": 3661071,
+    "count": {
+      "features": 255,
+      "positions": 544898
+    },
+    "resolution": "1:10,000,000",
+    "coordinateSpace": "geographic",
+    "bounds": [
+      -180,
+      -85.22193775799991,
+      180,
+      83.63410065300008
+    ],
+    "notes": [
+      "Map boundaries are supplied by Natural Earth 4.1.0 at 1:10,000,000, distributed as exact world-atlas 2.0.2 asset bytes; this is not a complete or current geopolitical catalogue.",
+      "255 source geometries; 16 lack a numeric ISO ID. properties.name remains the explicit identity; no numeric codes are fabricated.",
+      "Neural retains every source geometry, polygon component, hole and distinct coordinate; it does not add administrative regions or infer sovereign status.",
+      "Nine closed rings collapse to fewer than four positions after upstream quantization. TopoJSON decoding repeats ten existing closure positions to represent those zero-area rings as GeoJSON: 544888 expanded source positions plus 10 repeated positions = 544898. No distinct coordinate or positive area is created; source bytes are unchanged."
+    ]
+  },
+  {
+    "id": "spain-adm1",
+    "title": "España · Comunidades y ciudades autónomas",
+    "format": "geojson",
+    "idProperty": "shapeID",
+    "nameProperty": "shapeName",
+    "source": {
+      "title": "geoBoundaries gbOpen / Instituto de Geografico Nacional",
+      "url": "https://www.geoboundaries.org/api/current/gbOpen/ESP/ADM1/",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "version": "geoBoundaries release commit 9469f09; ESP-ADM1-25490228",
+      "attribution": "geoBoundaries (William & Mary geoLab); Instituto de Geografico Nacional. Creative Commons Attribution 4.0 International (CC BY 4.0)."
+    },
+    "urls": [
+      "spain-adm1.geo.json"
+    ],
+    "sha256": "b61a1bf661b90883763f633f5e9dbc27e7356309e42cbe56b60d2ceab5112f63",
+    "bytes": 974041,
+    "count": {
+      "features": 19,
+      "positions": 32609
+    },
+    "resolution": "Upstream simplified administrative boundaries",
+    "coordinateSpace": "geographic",
+    "bounds": [
+      -18.16080882,
+      27.63772315,
+      4.32778404,
+      43.79135659
+    ],
+    "notes": [
+      "Pinned source geometry is already simplified upstream. Neural preserves its features, components, rings and coordinates without additional simplification.",
+      "17 autonomous communities and 2 autonomous cities."
+    ]
+  },
+  {
+    "id": "spain-adm2",
+    "title": "España · Provincias y ciudades autónomas",
+    "format": "geojson",
+    "idProperty": "shapeID",
+    "nameProperty": "shapeName",
+    "source": {
+      "title": "geoBoundaries gbOpen / El Instituto Nacional de Estadstica",
+      "url": "https://www.geoboundaries.org/api/current/gbOpen/ESP/ADM2/",
+      "license": "National Institute of Statistics (INE) Data License",
+      "version": "geoBoundaries release commit 9469f09; ESP-ADM2-93216281",
+      "attribution": "geoBoundaries (William & Mary geoLab); El Instituto Nacional de Estadstica. National Institute of Statistics (INE) Data License."
+    },
+    "urls": [
+      "spain-adm2.geo.json"
+    ],
+    "sha256": "40a12d32651a352b59bc88447432421ab80e2d950deb6f552efbae907f7232c2",
+    "bytes": 3761096,
+    "count": {
+      "features": 52,
+      "positions": 88000
+    },
+    "resolution": "Upstream simplified administrative boundaries",
+    "coordinateSpace": "geographic",
+    "bounds": [
+      -18.1608087927236,
+      27.6377375647797,
+      4.32788901359214,
+      43.7899940027119
+    ],
+    "notes": [
+      "Pinned source geometry is already simplified upstream. Neural preserves its features, components, rings and coordinates without additional simplification.",
+      "50 provinces and 2 autonomous cities. Source labels are preserved verbatim, including unaccented names."
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "name": "neural-maps-core-development",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local build/test tools only; excluded from library archives.",
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "world-atlas": "2.0.2"
+  }
+}
